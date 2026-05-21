@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mod Pizza — BA | ConstructConnect</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { -webkit-appearance: none; appearance: none; cursor: pointer; }
+
+:root {
+  --bg: #f8fafc;
+  --surface: #FFFFFF;
+  --border: #dde3ec;
+  --border-strong: #b8c2d0;
+  --sidebar: #296e91;
+  --sidebar-mid: #1e5878;
+  --health-bg: #1a4f6b;
+  --health-border: rgba(255,255,255,0.08);
+  --blue: #0c79a8;
+  --blue-hover: #0a6890;
+  --blue-tint: #e0f4fb;
+  --green: #1b7e45;
+  --green-tint: #e8f5ee;
+  --amber: #b45309;
+  --amber-tint: #fef9c3;
+  --red: #b91c1c;
+  --red-tint: #fee2e2;
+  --text: #1e293b;
+  --text-2: #475569;
+  --text-3: #94a3b8;
+  --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  --radius: 4px;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* TOP NAV */
+.top-nav {
+  background: var(--sidebar); height: 50px; display: flex; align-items: center;
+  padding: 0 18px; gap: 10px; position: sticky; top: 0; z-index: 200;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.nav-logo { font-size: 15px; font-weight: 700; color: white; letter-spacing: -0.5px; }
+.nav-logo em { font-style: normal; font-weight: 300; opacity: 0.5; }
+.nav-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.1); margin: 0 6px; }
+.nav-crumb { font-size: 13px; color: rgba(255,255,255,0.4); }
+.nav-crumb b { color: rgba(255,255,255,0.75); font-weight: 500; }
+.nav-spacer { flex: 1; }
+.nav-icon-btn {
+  width: 34px; height: 34px; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; color: rgba(255,255,255,0.5); cursor: pointer; transition: all 0.15s;
+  background: transparent; border: none; font-size: 16px;
+}
+.nav-icon-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-avatar {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 4px;
+}
+
+/* LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 50px); }
+.sidebar {
+  width: 54px; background: var(--sidebar); display: flex; flex-direction: column;
+  align-items: center; padding: 10px 0; gap: 2px; flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
+.sb-item {
+  width: 42px; height: 42px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; border-radius: 8px; cursor: pointer;
+  color: rgba(255,255,255,0.35); font-size: 9px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.15s;
+  background: transparent; border: none; font-family: var(--font);
+}
+.sb-item:hover { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.08); }
+.sb-item.active { color: white; background: rgba(0,0,0,0.2); }
+.sb-item svg { width: 18px; height: 18px; }
+.sb-divider { width: 28px; height: 1px; background: rgba(255,255,255,0.07); margin: 4px 0; }
+
+/* MAIN */
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+/* PROJECT HEADER — STICKY */
+.project-header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  position: sticky; top: 50px; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.ph-top { padding: 14px 24px 0; }
+.ph-title-row { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+.ph-title { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.ph-meta { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+.ph-meta a { color: var(--blue); text-decoration: none; }
+.ph-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+
+/* HEALTH BAR */
+.health-bar {
+  background: var(--health-bg); display: flex; align-items: stretch;
+  border-top: 1px solid var(--health-border);
+}
+.hm {
+  display: flex; align-items: center; gap: 12px; padding: 12px 22px;
+  border-right: 1px solid var(--health-border); flex: 1; min-width: 0;
+  cursor: default; transition: background 0.15s;
+}
+.hm:hover { background: rgba(255,255,255,0.03); }
+.hm:last-child { border-right: none; }
+.hm-icon {
+  width: 36px; height: 36px; border-radius: 8px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+}
+.hi-neutral { background: rgba(255,255,255,0.08); }
+.hi-warn { background: rgba(217,119,6,0.2); }
+.hi-bad { background: rgba(220,38,38,0.2); }
+.hm-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-value { font-family: var(--mono); font-size: 17px; font-weight: 600; color: white; line-height: 1; white-space: nowrap; }
+.hm-value.warn { color: #FCD34D; }
+.hm-value.bad { color: #FCA5A5; }
+.hm-label { font-size: 11px; color: rgba(255,255,255,0.42); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-cta {
+  font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.55);
+  background: rgba(255,255,255,0.07); border: none; border-radius: 4px;
+  padding: 3px 9px; cursor: pointer; margin-left: auto; flex-shrink: 0;
+  font-family: var(--font); transition: all 0.15s; white-space: nowrap;
+}
+.hm-cta:hover { background: rgba(255,255,255,0.14); color: white; }
+.hm-cta.urgent { color: #FCA5A5; background: rgba(220,38,38,0.2); }
+.hm-cta.urgent:hover { background: rgba(220,38,38,0.35); }
+
+/* TAB NAV */
+.tab-nav { display: flex; padding: 0 24px; background: var(--surface); }
+.tab {
+  padding: 10px 16px; font-size: 13px; font-weight: 500; color: var(--text-2);
+  cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.12s;
+  white-space: nowrap; display: flex; align-items: center; gap: 6px; margin-bottom: -1px;
+  user-select: none; background: transparent; border-top: none; border-left: none;
+  border-right: none; font-family: var(--font);
+}
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 700; }
+.tab-count {
+  background: var(--bg); color: var(--text-2); font-size: 11px; font-weight: 700;
+  padding: 1px 6px; border-radius: 20px; font-family: var(--mono);
+}
+.tab.active .tab-count { background: var(--blue-tint); color: var(--blue); }
+
+/* TAB PANELS */
+.tab-panel { display: none; padding: 20px 24px; }
+.tab-panel.active { display: block; }
+
+/* SHARED */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+  border-radius: var(--radius); font-size: 13px; font-weight: 600; cursor: pointer;
+  transition: all 0.12s; font-family: var(--font); border: none; white-space: nowrap; line-height: 1.4;
+}
+.btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+.btn-outline:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg); }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-ghost { background: transparent; color: var(--blue); border: 1px solid transparent; }
+.btn-ghost:hover { background: var(--blue-tint); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-xs { padding: 3px 9px; font-size: 11px; }
+
+.toolbar { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.toolbar-r { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+
+.search {
+  display: flex; align-items: center; gap: 6px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 10px;
+}
+.search:focus-within { border-color: var(--blue); }
+.search input {
+  border: none; outline: none; font-family: var(--font); font-size: 13px;
+  color: var(--text); width: 185px; background: transparent;
+}
+.search input::placeholder { color: var(--text-3); }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.section-label {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+  color: var(--text-3); margin-bottom: 10px;
+}
+
+.tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl thead th {
+  text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--text-3); padding: 9px 14px;
+  border-bottom: 1px solid var(--border); background: var(--bg); white-space: nowrap;
+}
+.tbl td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+.tbl tbody tr:hover td { background: #FAFBFD; }
+.tbl-foot {
+  padding: 9px 14px; border-top: 1px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-2);
+}
+
+.pill {
+  display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+}
+.pill-sent { background: var(--green-tint); color: var(--green); }
+.pill-unsent { background: var(--amber-tint); color: var(--amber); }
+.pill-partial { background: var(--blue-tint); color: var(--blue); }
+.pill-bidding { background: var(--blue-tint); color: var(--blue); }
+.pill-removed { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+.chips { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; align-items: center; }
+.chips-label { font-size: 12px; color: var(--text-3); font-weight: 500; }
+.chip {
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: all 0.12s; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-2); user-select: none; font-family: var(--font);
+  line-height: 1.5;
+}
+.chip:hover:not(.active) { border-color: var(--border-strong); color: var(--text); }
+.chip.active { background: var(--blue); color: white; border-color: var(--blue); }
+.chip-warn { border-color: #FDE68A; color: #92400E; background: #FFFBEB; }
+.chip-warn.active { background: var(--amber); color: white; border-color: var(--amber); }
+
+.pagination {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border-top: 1px solid var(--border); background: var(--bg);
+  font-size: 12px; color: var(--text-2);
+}
+.pg-controls { display: flex; gap: 4px; }
+.pg-btn {
+  width: 28px; height: 28px; border: 1px solid var(--border); border-radius: 5px;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: var(--surface); color: var(--text-2); font-size: 14px; transition: all 0.12s;
+}
+.pg-btn:hover { background: var(--bg); border-color: var(--border-strong); }
+
+.design-note {
+  margin-top: 10px; padding: 10px 14px; border-radius: var(--radius);
+  background: #FEFCE8; border: 1px solid #FEF08A; font-size: 11.5px; color: #713F12; line-height: 1.6;
+}
+.design-note strong { color: #166534; font-weight: 700; }
+
+/* INFO TAB */
+.info-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+.info-row { display: flex; gap: 8px; margin-bottom: 8px; align-items: baseline; }
+.info-row:last-child { margin-bottom: 0; }
+.info-lbl { font-size: 12px; color: var(--text-3); min-width: 130px; flex-shrink: 0; }
+.info-val { font-size: 13px; color: var(--text); font-weight: 500; }
+.info-link { color: var(--blue); cursor: pointer; text-decoration: none; }
+.info-link:hover { text-decoration: underline; }
+
+.doc-counts { display: flex; border-top: 1px solid var(--border); margin-top: 12px; }
+.doc-count { flex: 1; text-align: center; padding: 12px 8px; border-right: 1px solid var(--border); }
+.doc-count:last-child { border-right: none; }
+.dc-n { font-family: var(--mono); font-size: 26px; font-weight: 600; color: var(--blue); }
+.dc-l { font-size: 11px; color: var(--text-3); margin-top: 1px; }
+
+.info-layout { display: flex; gap: 16px; }
+.info-main { flex: 1; min-width: 0; }
+.info-sidebar { width: 264px; flex-shrink: 0; }
+
+.panel-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.panel-head {
+  padding: 10px 14px; background: var(--bg); border-bottom: 1px solid var(--border);
+  font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase;
+  letter-spacing: 0.4px; display: flex; align-items: center; justify-content: space-between;
+}
+.panel-scroll { max-height: 320px; overflow-y: auto; }
+.addendum-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 8px 14px; border-bottom: 1px solid var(--border); font-size: 12px;
+}
+.addendum-row:last-child { border-bottom: none; }
+.panel-btn {
+  width: 100%; padding: 10px 14px; text-align: center; background: var(--bg);
+  border-top: 1px solid var(--border); color: var(--blue); font-size: 12px; font-weight: 600;
+  cursor: pointer; transition: background 0.12s; border: none; font-family: var(--font);
+}
+.panel-btn:hover { background: var(--blue-tint); }
+.invite-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 14px; border-bottom: 1px solid var(--border);
+}
+.invite-row:last-child { border-bottom: none; }
+.invite-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* TRADES TAB */
+.legend {
+  display: flex; gap: 20px; align-items: center; flex-wrap: wrap;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 9px 14px; margin-bottom: 14px;
+}
+.legend-label { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.dot-green { background: #10B981; }
+.dot-amber { background: #F59E0B; }
+.dot-red { background: #EF4444; }
+.dot-gray { background: #D1D5DB; }
+
+.trades-summary { display: flex; gap: 10px; margin-bottom: 14px; }
+.ts-card {
+  flex: 1; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+}
+.ts-num { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+.ts-lbl { font-size: 12px; color: var(--text-2); margin-top: 1px; font-weight: 600; }
+.ts-sub { font-size: 11px; color: var(--text-3); }
+
+.cov-bar-wrap { display: flex; align-items: center; gap: 10px; }
+.cov-bar { height: 7px; border-radius: 4px; background: var(--border); width: 90px; overflow: hidden; flex-shrink: 0; }
+.cov-fill { height: 100%; border-radius: 4px; }
+.cov-fill-green { background: #10B981; }
+.cov-fill-amber { background: #F59E0B; }
+.cov-fill-red { background: #EF4444; }
+.cov-n { font-family: var(--mono); font-size: 13px; font-weight: 600; }
+.cov-sub { font-size: 11px; color: var(--text-3); }
+
+.status-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+}
+.tag-goal { background: var(--green-tint); color: var(--green); }
+.tag-needs { background: var(--amber-tint); color: var(--amber); }
+.tag-none { background: var(--red-tint); color: var(--red); }
+
+.trade-name { font-size: 13px; font-weight: 600; color: var(--text); }
+.trade-code { font-size: 11px; color: var(--text-3); font-family: var(--mono); margin-top: 1px; }
+.invited-cnt {
+  font-size: 12px; color: var(--text-2); background: var(--bg); padding: 2px 8px;
+  border-radius: 4px; border: 1px solid var(--border); font-weight: 500; display: inline-block;
+}
+
+/* BIDDERS TAB */
+.act-bars { display: flex; gap: 3px; align-items: flex-end; }
+.act-bar { width: 9px; border-radius: 2px; }
+.act-high { background: #2563EB; height: 20px; }
+.act-med { background: #93C5FD; height: 14px; }
+.act-low { background: #DBEAFE; height: 8px; }
+.act-none { background: var(--border); height: 20px; }
+
+.intent-tag { display: inline-flex; align-items: center; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 700; }
+.it-bid { background: var(--green-tint); color: var(--green); }
+.it-review { background: var(--blue-tint); color: var(--blue); }
+.it-no-bid { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+.it-no-resp { background: var(--red-tint); color: var(--red); }
+
+.info-notice {
+  background: #F0F9FF; border: 1px solid #BAE6FD; border-radius: var(--radius);
+  padding: 9px 14px; margin-bottom: 12px; font-size: 12px; color: #0C4A6E;
+  display: flex; align-items: flex-start; gap: 8px; line-height: 1.5;
+}
+
+/* REPORTS TAB */
+.sub-tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+.sub-tab {
+  padding: 8px 16px; font-size: 13px; font-weight: 500; color: var(--text-2);
+  cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: all 0.12s; user-select: none; display: flex; align-items: center; gap: 6px;
+  background: transparent; border-top: none; border-left: none; border-right: none;
+  font-family: var(--font);
+}
+.sub-tab:hover { color: var(--text); }
+.sub-tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 700; }
+.new-badge {
+  background: var(--green-tint); color: var(--green); font-size: 9px; font-weight: 700;
+  padding: 1px 6px; border-radius: 8px; letter-spacing: 0.4px; text-transform: uppercase;
+  border: 1px solid #A7F3D0;
+}
+
+.eng-bar-wrap { display: flex; align-items: center; gap: 3px; }
+.eng-block { width: 9px; height: 22px; border-radius: 2px; }
+.eng-dl { background: #1D4ED8; }
+.eng-view { background: #BFDBFE; }
+.eng-none { background: var(--border); }
+
+.sub-panel { display: none; }
+.sub-panel.active { display: block; }
+
+/* COMMS TAB */
+.section-divider {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase;
+  color: var(--text-3); padding: 8px 0; margin-bottom: 8px;
+  border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px;
+}
+.div-urgent { color: var(--red); }
+.comms-list { display: flex; flex-direction: column; gap: 6px; }
+.comms-row {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 12px 16px; display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: border-color 0.12s;
+}
+.comms-row:hover { border-color: var(--border-strong); }
+.comms-row.no-reply { border-left: 3px solid var(--red); }
+.comms-row.attn { border-left: 3px solid #F59E0B; }
+.comms-avatar {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+}
+.ca-blue { background: var(--blue-tint); color: var(--blue); }
+.ca-red { background: var(--red-tint); color: var(--red); }
+.ca-green { background: var(--green-tint); color: var(--green); }
+.ca-gray { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+.comms-main { flex: 1; min-width: 0; }
+.comms-co { font-weight: 700; font-size: 13px; color: var(--text); }
+.comms-ct { font-size: 12px; color: var(--text-2); margin-top: 1px; }
+.comms-alert { font-size: 11px; font-weight: 700; color: var(--red); margin-top: 3px; }
+.comms-ok { font-size: 11px; font-weight: 700; color: var(--green); margin-top: 3px; }
+.comms-meta { text-align: right; flex-shrink: 0; }
+.comms-count { font-family: var(--mono); font-size: 22px; font-weight: 600; color: var(--text); }
+.comms-count-lbl { font-size: 11px; color: var(--text-3); }
+.comms-last { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+
+.comms-section { margin-bottom: 20px; }
+.comms-hidden { display: none; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* ACCESSIBILITY */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+*:focus-visible {
+  outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px;
+}
+.top-nav *:focus-visible,
+.sidebar *:focus-visible { outline-color: white; }
+.health-bar .hm-cta:focus-visible { outline-color: white; }
+.tab:focus-visible { outline-offset: -2px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">construct<em>connect</em></div>
+  <div class="nav-sep"></div>
+  <div class="nav-crumb">Managed Projects &rsaquo; <b>Mod Pizza &#8212; BA</b></div>
+  <div class="nav-spacer"></div>
+  <button class="nav-icon-btn" title="Notifications">&#128276;</button>
+  <button class="nav-icon-btn" title="Help">&#63;</button>
+  <div class="nav-avatar">CR</div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" aria-label="Application navigation">
+    <button class="sb-item" aria-label="Bid Board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Bid
+    </button>
+    <button class="sb-item" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search
+    </button>
+    <div class="sb-divider" role="separator"></div>
+    <button class="sb-item active" aria-label="Managed Projects" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Managed
+    </button>
+    <button class="sb-item" aria-label="Watch List">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>Watch
+    </button>
+    <div class="sb-divider" role="separator"></div>
+    <button class="sb-item" aria-label="Directory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Dir
+    </button>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ★ STICKY PROJECT HEADER ★ -->
+    <div class="project-header">
+      <div class="ph-top">
+        <div class="ph-title-row">
+          <div>
+            <div class="ph-title">Mod Pizza &#8212; BA</div>
+            <div class="ph-meta">Package #6235224 &middot; Houston, TX &middot; Remodeling &middot; <a href="#">View in Directory &rarr;</a></div>
+          </div>
+          <div class="ph-actions">
+            <button class="btn btn-outline btn-sm">&#128222; Call Sheet</button>
+            <button class="btn btn-outline btn-sm">&#10697; Copy</button>
+            <button class="btn btn-outline btn-sm" style="padding:5px 9px;" aria-label="More options">&bull;&bull;&bull;</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEALTH BAR — persists across all tabs -->
+      <div class="health-bar">
+        <div class="hm">
+          <div class="hm-icon hi-neutral">&#128197;</div>
+          <div class="hm-body">
+            <div class="hm-value">699 days</div>
+            <div class="hm-label">Until bid &middot; Apr 20, 2028</div>
+          </div>
+        </div>
+        <div class="hm">
+          <div class="hm-icon hi-warn">&#127959;</div>
+          <div class="hm-body">
+            <div class="hm-value warn">4 / 18</div>
+            <div class="hm-label">Trades at goal &middot; 14 need subs</div>
+          </div>
+          <button class="hm-cta" onclick="switchTab('trades',document.getElementById('tab-btn-trades'))">Fix Coverage &rarr;</button>
+        </div>
+        <div class="hm">
+          <div class="hm-icon hi-bad">&#128203;</div>
+          <div class="hm-body">
+            <div class="hm-value bad">14 unsent</div>
+            <div class="hm-label">Addenda &middot; 4 sent to bidders</div>
+          </div>
+          <button class="hm-cta urgent" onclick="switchTab('information',document.getElementById('tab-btn-information'))">Send Now &rarr;</button>
+        </div>
+        <div class="hm">
+          <div class="hm-icon hi-warn">&#128101;</div>
+          <div class="hm-body">
+            <div class="hm-value warn">32%</div>
+            <div class="hm-label">Response rate &middot; 98 of 317 replied</div>
+          </div>
+          <button class="hm-cta" onclick="switchTab('communications',document.getElementById('tab-btn-communications'))">Follow Up &rarr;</button>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tab-nav" role="tablist" aria-label="Project sections">
+        <button class="tab active" role="tab" aria-selected="true" aria-controls="tab-information" id="tab-btn-information" onclick="switchTab('information',this)">Information</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-documents" id="tab-btn-documents" onclick="switchTab('documents',this)">Documents <span class="tab-count">77</span></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-trades" id="tab-btn-trades" onclick="switchTab('trades',this)">Trades &amp; Coverage</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-bidders" id="tab-btn-bidders" onclick="switchTab('bidders',this)">All Bidders <span class="tab-count">317</span></button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-reports" id="tab-btn-reports" onclick="switchTab('reports',this)">Reports</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="tab-communications" id="tab-btn-communications" onclick="switchTab('communications',this)">Communications <span class="tab-count">381</span></button>
+      </div>
+    </div>
+
+    <!-- ===== TAB: INFORMATION ===== -->
+    <div id="tab-information" class="tab-panel active" role="tabpanel" aria-labelledby="tab-btn-information" tabindex="0">
+      <div class="toolbar" style="margin-bottom:16px;">
+        <button class="btn btn-outline btn-sm">+ Add / Edit Details</button>
+        <button class="btn btn-outline btn-sm">+ New Package</button>
+        <div class="toolbar-r" style="font-size:12px;color:var(--text-3);">Updated May 11, 2026 &middot; <a href="#" style="color:var(--blue);">View history</a></div>
+      </div>
+      <div class="info-layout">
+        <div class="info-main">
+          <div class="info-2col">
+            <div class="card">
+              <div class="section-label">Project Events</div>
+              <div class="info-row"><div class="info-lbl">Bid Date</div><div class="info-val">Apr 20, 2028 @ 3:00 pm ET</div></div>
+              <div class="info-row"><div class="info-lbl">Site Walkthrough</div><div class="info-val">Mar 22, 2028 @ 1:00 pm ET</div></div>
+            </div>
+            <div class="card">
+              <div class="section-label">Project Details</div>
+              <div class="info-row"><div class="info-lbl">Project ID</div><div class="info-val" style="font-family:var(--mono);font-size:12px;">6235224</div></div>
+              <div class="info-row"><div class="info-lbl">Status</div><div class="info-val"><span class="pill pill-bidding">Bidding</span></div></div>
+              <div class="info-row"><div class="info-lbl">Project Type</div><div class="info-val">Remodeling</div></div>
+              <div class="info-row"><div class="info-lbl">Building Use</div><div class="info-val">Retail</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="section-label">Documents</div>
+            <div style="font-size:12px;color:var(--text-3);">Project Details Only &#8212; plans and specifications not available on this project</div>
+            <div class="doc-counts">
+              <div class="doc-count"><div class="dc-n">56</div><div class="dc-l">Plans</div></div>
+              <div class="doc-count"><div class="dc-n">12</div><div class="dc-l">Specs</div></div>
+              <div class="doc-count"><div class="dc-n">18</div><div class="dc-l">Addenda</div></div>
+              <div class="doc-count"><div class="dc-n">1</div><div class="dc-l">Other</div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:14px;">
+            <div class="section-label">Location</div>
+            <a href="#" class="info-link" style="font-size:13px;">10123 Louetta Rd, Houston, TX 77070 &rarr;</a>
+          </div>
+          <div class="card">
+            <div class="section-label">Scope of Work</div>
+            <p style="font-size:13px;color:var(--text-2);line-height:1.7;">Tenant Improvement of an interior space in an existing multi-tenant, single-level building for a fast-casual dining pizza restaurant.</p>
+          </div>
+        </div>
+        <div class="info-sidebar">
+          <div class="panel-card">
+            <div class="panel-head">Addenda <span style="color:var(--red);font-size:12px;">&#9888; 14 unsent</span></div>
+            <div class="panel-scroll">
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 17</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 16</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 14</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 13</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 12</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 11</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 10</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 9</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 8</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 7</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 6</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 5</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 4</span><span class="pill pill-unsent">Not Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 15</span><span class="pill pill-sent">Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 3</span><span class="pill pill-sent">Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 1</span><span class="pill pill-sent">Sent</span></div>
+              <div class="addendum-row"><span style="font-weight:500;">Addendum 2</span><span class="pill pill-partial">Partial</span></div>
+            </div>
+            <button class="panel-btn">+ Create New Addendum</button>
+          </div>
+          <div style="margin-top:8px;">
+            <button class="btn btn-primary" style="width:100%;justify-content:center;">Send 14 Unsent Addenda &rarr;</button>
+          </div>
+          <div class="panel-card" style="margin-top:12px;">
+            <div class="panel-head">Invitations</div>
+            <div class="invite-row">
+              <div style="display:flex;align-items:center;gap:8px;"><div class="invite-dot" style="background:var(--red);"></div><span style="font-size:13px;font-weight:700;color:var(--red);">Failed (14)</span></div>
+              <a href="#" style="color:var(--blue);font-size:12px;font-weight:600;">Manage &rarr;</a>
+            </div>
+            <div class="invite-row">
+              <div style="display:flex;align-items:center;gap:8px;"><div class="invite-dot" style="background:var(--green);"></div><span style="font-size:13px;color:var(--text-2);">Sent (189)</span></div>
+              <a href="#" style="color:var(--blue);font-size:12px;">View</a>
+            </div>
+            <div class="invite-row" style="border-bottom:none;">
+              <div style="display:flex;align-items:center;gap:8px;"><div class="invite-dot" style="background:#F59E0B;"></div><span style="font-size:13px;color:var(--text-2);">Pending (163)</span></div>
+            </div>
+            <button class="panel-btn">View &amp; Send Pending (163) &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: DOCUMENTS ===== -->
+    <div id="tab-documents" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-documents" tabindex="0">
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm">Actions &#9662;</button>
+        <button class="btn btn-outline btn-sm">&#8593; Upload Files</button>
+        <button class="btn btn-outline btn-sm">+ Addendum</button>
+        <button class="btn btn-primary btn-sm">Send to Takeoff</button>
+        <div class="toolbar-r">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search documents">
+          </div>
+        </div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr><th style="width:32px;"><input type="checkbox" onchange="selectAll(this)"></th><th>Title</th><th>Pages</th><th>Size</th><th>Date Uploaded</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" style="color:var(--blue);font-weight:600;">&#128193; Drawings (56)</a><span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--amber);background:var(--amber-tint);border:1px solid #fde68a;padding:1px 7px;border-radius:20px;margin-left:8px;font-weight:600;">&#9888; Apr 2019 &#8212; may be outdated</span></td>
+              <td style="color:var(--text-3);">&#8212;</td><td>40.3 MB</td><td style="color:var(--text-3);">Apr 19, 2019</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" style="color:var(--blue);font-weight:600;">&#128193; Specifications (12)</a><span style="display:inline-flex;align-items:center;gap:3px;font-size:11px;color:var(--amber);background:var(--amber-tint);border:1px solid #fde68a;padding:1px 7px;border-radius:20px;margin-left:8px;font-weight:600;">&#9888; Apr 2019 &#8212; may be outdated</span></td>
+              <td style="color:var(--text-3);">&#8212;</td><td>6.5 MB</td><td style="color:var(--text-3);">Apr 19, 2019</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" style="color:var(--blue);font-weight:600;">&#128193; Other Documents (1)</a></td>
+              <td style="color:var(--text-3);">&#8212;</td><td>300 KB</td><td style="color:var(--text-3);">Jan 26, 2026</td>
+            </tr>
+            <tr>
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" style="color:var(--blue);font-weight:600;">&#128193; All Addenda (8 files, 14 pending)</a></td>
+              <td style="color:var(--text-3);">&#8212;</td><td>755.7 KB</td><td style="color:var(--text-3);">Jul 16, 2019</td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-foot"><span>4 folders &middot; empty folders hidden <a href="#" style="color:var(--blue);margin-left:6px;">Show all</a></span></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: TRADES & COVERAGE ===== -->
+    <div id="tab-trades" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-trades" tabindex="0">
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm">Actions &#9662;</button>
+        <button class="btn btn-outline btn-sm">&#8855; Filter</button>
+        <button class="btn btn-primary btn-sm">+ Add Bidders &#9662;</button>
+        <div class="toolbar-r">
+          <button class="btn btn-outline btn-sm">Expand All</button>
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search trades...">
+          </div>
+        </div>
+      </div>
+
+      <div class="trades-summary">
+        <div class="ts-card">
+          <span class="ts-num" style="color:var(--red);">12</span>
+          <div><div class="ts-lbl" style="color:var(--red);">Need attention</div><div class="ts-sub">No confirmed bids yet</div></div>
+        </div>
+        <div class="ts-card">
+          <span class="ts-num" style="color:var(--amber);">2</span>
+          <div><div class="ts-lbl" style="color:var(--amber);">Almost there</div><div class="ts-sub">1&#8211;2 bids confirmed</div></div>
+        </div>
+        <div class="ts-card">
+          <span class="ts-num" style="color:var(--green);">4</span>
+          <div><div class="ts-lbl" style="color:var(--green);">At goal &#10003;</div><div class="ts-sub">3+ bids confirmed</div></div>
+        </div>
+        <div class="ts-card" style="border-color:var(--blue);background:var(--blue-tint);">
+          <span class="ts-num" style="color:var(--blue);">18</span>
+          <div><div class="ts-lbl" style="color:var(--blue);">Total trades</div><div class="ts-sub">Goal: 3 bids each</div></div>
+        </div>
+      </div>
+
+      <div class="legend" aria-label="Coverage status legend">
+        <span class="legend-label">Coverage:</span>
+        <span class="legend-item"><span class="dot dot-red" aria-hidden="true"></span> No confirmed bids &#8212; take action</span>
+        <span class="legend-item"><span class="dot dot-amber" aria-hidden="true"></span> 1&#8211;2 confirmed &#8212; needs more</span>
+        <span class="legend-item"><span class="dot dot-green" aria-hidden="true"></span> At goal (3+)</span>
+        <span class="legend-item"><span class="dot dot-gray" aria-hidden="true"></span> No subs invited</span>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th style="width:18px;"></th>
+              <th>Trade</th><th>Invited</th>
+              <th>Confirmed &middot; Pending &middot; No Response</th>
+              <th>Status</th>
+              <th style="text-align:center;">Goal</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="dot dot-red" aria-hidden="true"></span><span class="sr-only">No bids</span></td>
+              <td><div class="trade-name">Demolition</div><div class="trade-code">024100</div></td>
+              <td><span class="invited-cnt">17 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-red" style="width:0%"></div></div><div><div class="cov-n" style="color:var(--red);">0 confirmed</div><div class="cov-sub">8 pending &middot; 9 no response</div></div></div></td>
+              <td><span class="status-tag tag-none">No bids yet</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-outline btn-sm">+ Add Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-red" aria-hidden="true"></span><span class="sr-only">No bids</span></td>
+              <td><div class="trade-name">Masonry</div><div class="trade-code">04DIV</div></td>
+              <td><span class="invited-cnt">14 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-red" style="width:0%"></div></div><div><div class="cov-n" style="color:var(--red);">0 confirmed</div><div class="cov-sub">5 pending &middot; 9 no response</div></div></div></td>
+              <td><span class="status-tag tag-none">No bids yet</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-outline btn-sm">+ Add Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-red" aria-hidden="true"></span><span class="sr-only">No bids</span></td>
+              <td><div class="trade-name">Metals</div><div class="trade-code">05DIV</div></td>
+              <td><span class="invited-cnt">38 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-red" style="width:0%"></div></div><div><div class="cov-n" style="color:var(--red);">0 confirmed</div><div class="cov-sub">12 pending &middot; 26 no response</div></div></div></td>
+              <td><span class="status-tag tag-none">No bids yet</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-outline btn-sm">+ Add Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-amber" aria-hidden="true"></span><span class="sr-only">Needs more bids</span></td>
+              <td><div class="trade-name">Rough Carpentry</div><div class="trade-code">061000</div></td>
+              <td><span class="invited-cnt">24 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-amber" style="width:66%"></div></div><div><div class="cov-n" style="color:var(--amber);">2 confirmed</div><div class="cov-sub">10 pending &middot; 12 no response</div></div></div></td>
+              <td><span class="status-tag tag-needs">Needs 1 more</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-outline btn-sm">+ Add Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-amber" aria-hidden="true"></span><span class="sr-only">Needs more bids</span></td>
+              <td><div class="trade-name">Openings</div><div class="trade-code">08DIV</div></td>
+              <td><span class="invited-cnt">31 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-amber" style="width:33%"></div></div><div><div class="cov-n" style="color:var(--amber);">1 confirmed</div><div class="cov-sub">10 pending &middot; 20 no response</div></div></div></td>
+              <td><span class="status-tag tag-needs">Needs 2 more</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-outline btn-sm">+ Add Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-green" aria-hidden="true"></span><span class="sr-only">At goal</span></td>
+              <td><div class="trade-name">Finishes</div><div class="trade-code">090000</div></td>
+              <td><span class="invited-cnt">54 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-green" style="width:100%"></div></div><div><div class="cov-n" style="color:var(--green);">4 confirmed</div><div class="cov-sub">20 pending &middot; 30 no response</div></div></div></td>
+              <td><span class="status-tag tag-goal">At goal &#10003;</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-ghost btn-sm">View Bidders</button></td>
+            </tr>
+            <tr>
+              <td><span class="dot dot-green" aria-hidden="true"></span><span class="sr-only">At goal</span></td>
+              <td><div class="trade-name">Plumbing</div><div class="trade-code">220000</div></td>
+              <td><span class="invited-cnt">29 invited</span></td>
+              <td><div class="cov-bar-wrap"><div class="cov-bar"><div class="cov-fill cov-fill-green" style="width:100%"></div></div><div><div class="cov-n" style="color:var(--green);">3 confirmed</div><div class="cov-sub">14 pending &middot; 12 no response</div></div></div></td>
+              <td><span class="status-tag tag-goal">At goal &#10003;</span></td>
+              <td style="text-align:center;color:var(--text-3);font-family:var(--mono);font-size:12px;">3</td>
+              <td><button class="btn btn-ghost btn-sm">View Bidders</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="tbl-foot">
+          <span>Showing 7 of 18 trades &middot; <strong style="color:var(--red);">12 need attention</strong> &middot; sorted by urgency</span>
+          <a href="#" style="color:var(--blue);font-weight:600;">View all 18 &rarr;</a>
+        </div>
+      </div>
+      <div class="design-note">
+        <strong>Design note:</strong> Sorted by urgency (red first) so biggest gaps are always visible without scrolling. Plain-language status labels replace raw coverage numbers. Summary cards give the instant read before the table. "Goal" column makes the 3-bid target explicit per row.
+      </div>
+    </div>
+
+    <!-- ===== TAB: ALL BIDDERS ===== -->
+    <div id="tab-bidders" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-bidders" tabindex="0">
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm">Actions &#9662;</button>
+        <button class="btn btn-outline btn-sm">&#8855; Filters</button>
+        <button class="btn btn-primary btn-sm">+ Add Bidders &#9662;</button>
+        <div class="toolbar-r">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search by name or trade">
+          </div>
+          <button class="btn btn-outline btn-sm" style="padding:5px 10px;" aria-label="Customize columns (22 available)">&#9881;</button>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter bidders by status">
+        <span class="chips-label" id="bidder-chips-label">Status:</span>
+        <button class="chip active" aria-pressed="true" onclick="filterBidders('all',this)">All active <span style="opacity:0.7;font-family:var(--mono);">(302)</span></button>
+        <button class="chip" aria-pressed="false" onclick="filterBidders('no-response',this)">No response <span style="opacity:0.7;font-family:var(--mono);">(147)</span></button>
+        <button class="chip" aria-pressed="false" onclick="filterBidders('bid-received',this)">Bid received <span style="opacity:0.7;font-family:var(--mono);">(12)</span></button>
+        <button class="chip" aria-pressed="false" onclick="filterBidders('not-bidding',this)">Not bidding <span style="opacity:0.7;font-family:var(--mono);">(115)</span></button>
+        <button class="chip chip-warn" aria-pressed="false" onclick="filterBidders('removed',this)">Removed <span style="opacity:0.7;font-family:var(--mono);">(15)</span></button>
+      </div>
+
+      <div class="info-notice">
+        <span style="font-size:15px;flex-shrink:0;">&#9432;</span>
+        <span>
+          <strong>Activity bars</strong> = 5-week document engagement.
+          <span style="display:inline-flex;align-items:flex-end;gap:2px;vertical-align:bottom;margin:0 5px;"><span style="width:7px;height:16px;background:#2563EB;border-radius:2px;display:inline-block;"></span></span> Viewed + downloaded &nbsp;
+          <span style="display:inline-flex;align-items:flex-end;gap:2px;vertical-align:bottom;margin:0 5px;"><span style="width:7px;height:11px;background:#93C5FD;border-radius:2px;display:inline-block;"></span></span> Viewed only &nbsp;
+          <span style="display:inline-flex;align-items:flex-end;gap:2px;vertical-align:bottom;margin:0 5px;"><span style="width:7px;height:16px;background:var(--border);border-radius:2px;display:inline-block;"></span></span> No activity
+        </span>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="tbl" id="bidders-table">
+          <thead>
+            <tr>
+              <th style="width:28px;"><input type="checkbox" onchange="selectAll(this)"></th>
+              <th>Company</th><th>Contact</th><th>Phone</th>
+              <th>Activity (5 wks)</th>
+              <th>Bid Intent</th><th>Trades</th><th>Status</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-status="bid-received">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" class="info-link" style="font-weight:700;">Dumont Does It</a></td>
+              <td style="font-size:12px;">Karen Dumont</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-2);">(513) 877-9025</td>
+              <td><div class="act-bars"><div class="act-bar act-none"></div><div class="act-bar act-low"></div><div class="act-bar act-high"></div><div class="act-bar act-high"></div><div class="act-bar act-none"></div></div></td>
+              <td><span class="intent-tag it-bid">Bid Received</span></td>
+              <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">061000 &middot; 062000</td>
+              <td><span class="pill pill-sent">Invited</span></td>
+              <td><button class="btn btn-ghost btn-xs">Contact</button></td>
+            </tr>
+            <tr data-status="not-bidding">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" class="info-link" style="font-weight:700;">R-TEK LLC</a></td>
+              <td style="font-size:12px;">Albert Vela</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-2);">(713) 320-1000</td>
+              <td><div class="act-bars"><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-low"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div></div></td>
+              <td><span class="intent-tag it-no-bid">Not Bidding</span></td>
+              <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">08DIV</td>
+              <td><span class="pill pill-sent">Invited</span></td>
+              <td><button class="btn btn-ghost btn-xs">Contact</button></td>
+            </tr>
+            <tr data-status="no-response">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" class="info-link" style="font-weight:700;">NetFiber Network Cabling</a></td>
+              <td style="font-size:12px;">Ramadan Abunajie</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-2);">(214) 542-7839</td>
+              <td><div class="act-bars"><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div></div></td>
+              <td><span class="intent-tag it-no-resp">No Response</span></td>
+              <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">27DIV</td>
+              <td><span class="pill pill-sent">Invited</span></td>
+              <td><button class="btn btn-ghost btn-xs">Contact</button></td>
+            </tr>
+            <tr data-status="no-response">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" class="info-link" style="font-weight:700;">KL Countertops LLC</a></td>
+              <td style="font-size:12px;">Lorenzo Lopez</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-2);">(713) 391-4211</td>
+              <td><div class="act-bars"><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div></div></td>
+              <td><span class="intent-tag it-no-resp">No Response</span></td>
+              <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">090000</td>
+              <td><span class="pill pill-sent">Invited</span></td>
+              <td><button class="btn btn-ghost btn-xs">Contact</button></td>
+            </tr>
+            <tr data-status="no-response">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><a href="#" class="info-link" style="font-weight:700;">ES TX Electric LLC</a></td>
+              <td style="font-size:12px;">Rafael Escuadra</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-2);">(832) 241-0001</td>
+              <td><div class="act-bars"><div class="act-bar act-high"></div><div class="act-bar act-high"></div><div class="act-bar act-high"></div><div class="act-bar act-none"></div><div class="act-bar act-none"></div></div></td>
+              <td><span class="intent-tag it-no-resp">No Response</span></td>
+              <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">260000</td>
+              <td><span class="pill pill-sent">Invited</span></td>
+              <td><button class="btn btn-ghost btn-xs">Contact</button></td>
+            </tr>
+            <tr data-status="removed" style="display:none;">
+              <td><input type="checkbox" onchange="updateHeader(this)"></td>
+              <td><span style="font-weight:600;color:var(--text-3);">Peregrine Sky LLC</span></td>
+              <td style="font-size:12px;color:var(--text-3);">Kevin Jess</td>
+              <td style="font-family:var(--mono);font-size:12px;color:var(--text-3);">(817) 771-8070</td>
+              <td style="color:var(--text-3);">&#8212;</td>
+              <td><span class="intent-tag it-no-bid" style="opacity:0.5;">Removed</span></td>
+              <td style="font-size:11px;color:var(--text-3);">&#8212;</td>
+              <td><span class="pill pill-removed">Removed</span></td>
+              <td><button class="btn btn-ghost btn-xs">Restore</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pagination">
+          <span>Showing 5 of 302 active bidders</span>
+          <div class="pg-controls"><div class="pg-btn">&#8249;</div><div class="pg-btn">&#8250;</div></div>
+        </div>
+      </div>
+      <div class="design-note">
+        <strong>Design note:</strong> Removed bidders hidden by default &#8212; toggle via chip. Status chips replace buried column sorting; one click to see all non-responders. Activity bars expose warm leads (high bar + No Response = worth calling). Gear opens Customize Columns panel (22 cols, 13 default; drag-to-reorder). Real app &#8853; opens Manage Contacts modal per company. Bid Intent dropdown: Apply to All Trades / No Response / Under Review / Bidding / Not Bidding / Bid Received.
+      </div>
+    </div>
+
+    <!-- ===== TAB: REPORTS ===== -->
+    <div id="tab-reports" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-reports" tabindex="0">
+      <div class="sub-tabs" role="tablist" aria-label="Reports sub-sections">
+        <button class="sub-tab active" role="tab" aria-selected="true" aria-controls="rep-eng-summary" onclick="switchSubTab(this,'eng-summary')">Engagement Summary <span class="new-badge">New</span></button>
+        <button class="sub-tab" role="tab" aria-selected="false" aria-controls="rep-bidder-audit" onclick="switchSubTab(this,'bidder-audit')">Bidder Audit</button>
+        <button class="sub-tab" role="tab" aria-selected="false" aria-controls="rep-doc-activity" onclick="switchSubTab(this,'doc-activity')">Document Activity</button>
+        <button class="sub-tab" role="tab" aria-selected="false" aria-controls="rep-proj-activity" onclick="switchSubTab(this,'proj-activity')">Project View Activity</button>
+        <button class="sub-tab" role="tab" aria-selected="false" aria-controls="rep-change-history" onclick="switchSubTab(this,'change-history')">Change History</button>
+      </div>
+      <div class="toolbar" style="margin-bottom:16px;">
+        <button class="btn btn-outline btn-sm">&#128424; Print</button>
+        <button class="btn btn-outline btn-sm">&#8595; Export CSV</button>
+      </div>
+
+      <div id="rep-eng-summary" class="sub-panel active">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead>
+              <tr><th>Company</th><th>Contact</th><th>Doc Activity (5 wks) &#8595;</th><th>Bid Intent</th><th>Trades</th><th>Last Viewed</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td style="font-weight:700;">Dumont Does It</td>
+                <td style="font-size:12px;">Karen Dumont</td>
+                <td><div class="eng-bar-wrap"><div class="eng-block eng-none"></div><div class="eng-block eng-view"></div><div class="eng-block eng-dl"></div><div class="eng-block eng-dl"></div><div class="eng-block eng-none"></div></div></td>
+                <td><span class="intent-tag it-bid">Bid Received</span></td>
+                <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">061000 &middot; 062000</td>
+                <td style="font-size:12px;color:var(--green);font-weight:700;">May 8, 2026 &#8593;</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">ES TX Electric LLC</td>
+                <td style="font-size:12px;">Rafael Escuadra</td>
+                <td><div class="eng-bar-wrap"><div class="eng-block eng-dl"></div><div class="eng-block eng-dl"></div><div class="eng-block eng-dl"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div></div></td>
+                <td><span class="intent-tag it-no-resp">No Response</span></td>
+                <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">260000</td>
+                <td style="font-size:12px;color:var(--text-2);">May 6, 2026</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">Americomm Cabling</td>
+                <td style="font-size:12px;">Cesar Gonzalez</td>
+                <td><div class="eng-bar-wrap"><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-view"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div></div></td>
+                <td><span class="intent-tag it-no-bid">Not Bidding</span></td>
+                <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">27DIV</td>
+                <td style="font-size:12px;color:var(--text-2);">Apr 14, 2026</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">KL Countertops LLC</td>
+                <td style="font-size:12px;">Lorenzo Lopez</td>
+                <td><div class="eng-bar-wrap"><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div></div></td>
+                <td><span class="intent-tag it-no-resp">No Response</span></td>
+                <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">090000</td>
+                <td style="font-size:12px;color:var(--amber);font-weight:700;">Never viewed</td>
+              </tr>
+              <tr>
+                <td style="font-weight:700;">Newman Construction</td>
+                <td style="font-size:12px;">Cristian Beltran</td>
+                <td><div class="eng-bar-wrap"><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div><div class="eng-block eng-none"></div></div></td>
+                <td><span class="intent-tag it-no-resp">No Response</span></td>
+                <td style="font-size:11px;color:var(--text-3);font-family:var(--mono);">08DIV &middot; 090000</td>
+                <td style="font-size:12px;color:var(--amber);font-weight:700;">Never viewed</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="pagination">
+            <span>1&#8211;25 of 302 bidders &middot; sorted by engagement</span>
+            <div class="pg-controls"><div class="pg-btn">&#8249;</div><div class="pg-btn">&#8250;</div></div>
+          </div>
+        </div>
+        <div class="design-note">
+          <strong>Design note (new tab):</strong> Aggregates Document Activity (728 raw events) into one row per company &#8212; answers "who's warm?" instantly. "Never viewed" rows in amber are cold leads. Default sort: most engaged first. This replaces Change History as the landing tab. Raw tabs kept: Bidder Audit (9 cols, 4,354 rows &#8212; referral chain), Document Activity (728 rows), Project View Activity (4,189 rows), Change History (230 rows, field-level expand).
+        </div>
+      </div>
+
+      <div id="rep-bidder-audit" class="sub-panel">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date / Time</th><th>Event</th><th>Company</th><th>Contact</th><th>Referring Company</th><th>Referring Contact</th><th>Performed By</th><th>Invite Status</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-family:var(--mono);font-size:11px;white-space:nowrap;">May 8, 2026 9:43 am</td>
+                <td style="font-size:12px;font-weight:600;">Bid Submitted</td>
+                <td style="font-size:12px;font-weight:600;">Dumont Does It</td>
+                <td style="font-size:12px;">Karen Dumont</td>
+                <td style="font-size:12px;color:var(--text-3);">&#8212;</td><td style="font-size:12px;color:var(--text-3);">&#8212;</td>
+                <td style="font-size:12px;">System</td>
+                <td><span class="pill pill-sent">Invited</span></td>
+                <td style="font-size:12px;color:var(--text-3);">&#8212;</td>
+              </tr>
+              <tr>
+                <td style="font-family:var(--mono);font-size:11px;white-space:nowrap;">May 6, 2026 2:11 pm</td>
+                <td style="font-size:12px;font-weight:600;">Bidder Added</td>
+                <td style="font-size:12px;font-weight:600;">ES TX Electric LLC</td>
+                <td style="font-size:12px;">Rafael Escuadra</td>
+                <td style="font-size:12px;color:var(--text-3);">&#8212;</td><td style="font-size:12px;color:var(--text-3);">&#8212;</td>
+                <td style="font-size:12px;">Christina R.</td>
+                <td><span class="pill pill-sent">Invited</span></td>
+                <td style="font-size:12px;color:var(--text-3);">&#8212;</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot"><span>Showing 2 of 4,354 audit events</span></div>
+        </div>
+      </div>
+
+      <div id="rep-doc-activity" class="sub-panel">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Company</th><th>Contact</th><th>Event</th><th>Document</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-size:12px;">May 8, 2026</td>
+                <td style="font-size:12px;font-weight:600;">Dumont Does It</td>
+                <td style="font-size:12px;">Karen Dumont</td>
+                <td><span class="pill" style="background:#DBEAFE;color:#1D4ED8;">Downloaded</span></td>
+                <td style="font-size:12px;color:var(--blue);">Addendum 15</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;">May 6, 2026</td>
+                <td style="font-size:12px;font-weight:600;">ES TX Electric LLC</td>
+                <td style="font-size:12px;">Rafael Escuadra</td>
+                <td><span class="pill" style="background:var(--bg);color:var(--text-3);border:1px solid var(--border);">Viewed</span></td>
+                <td style="font-size:12px;color:var(--blue);">Drawings &#8212; Electrical</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot"><span>Showing 2 of 728 document activity events</span></div>
+        </div>
+      </div>
+
+      <div id="rep-proj-activity" class="sub-panel">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Company</th><th>Contact</th><th>Location</th><th>Session</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-size:12px;">May 8, 2026</td>
+                <td style="font-size:12px;font-weight:600;">Dumont Does It</td>
+                <td style="font-size:12px;">Karen Dumont</td>
+                <td style="font-size:12px;color:var(--text-3);">Houston, TX</td>
+                <td style="font-family:var(--mono);font-size:12px;">4m 32s</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;">May 7, 2026</td>
+                <td style="font-size:12px;font-weight:600;">ES TX Electric LLC</td>
+                <td style="font-size:12px;">Rafael Escuadra</td>
+                <td style="font-size:12px;color:var(--text-3);">Houston, TX</td>
+                <td style="font-family:var(--mono);font-size:12px;">1m 08s</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot"><span>Showing 2 of 4,189 project view events</span></div>
+        </div>
+      </div>
+
+      <div id="rep-change-history" class="sub-panel">
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th>Date</th><th>Changed By</th><th>Field</th><th>Previous Value</th><th>New Value</th></tr></thead>
+            <tbody>
+              <tr>
+                <td style="font-size:12px;">May 11, 2026</td>
+                <td style="font-size:12px;">Christina Rodriguez</td>
+                <td style="font-size:12px;font-weight:600;">Bid Date</td>
+                <td style="font-size:12px;color:var(--text-3);">Apr 20, 2026</td>
+                <td style="font-size:12px;">Apr 20, 2028</td>
+              </tr>
+              <tr>
+                <td style="font-size:12px;">Apr 19, 2026</td>
+                <td style="font-size:12px;">System</td>
+                <td style="font-size:12px;font-weight:600;">Addendum 15 Status</td>
+                <td style="font-size:12px;color:var(--text-3);">Not Sent</td>
+                <td style="font-size:12px;color:var(--green);font-weight:600;">Sent</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot"><span>Showing 2 of 230 change events</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB: COMMUNICATIONS ===== -->
+    <div id="tab-communications" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-communications" tabindex="0">
+      <div class="toolbar">
+        <button class="btn btn-outline btn-sm">&#8855; Filter</button>
+        <span style="font-size:13px;color:var(--text-3);">381 total communications</span>
+        <div class="toolbar-r">
+          <div class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" placeholder="Search by name or subject">
+          </div>
+          <button class="btn btn-outline btn-sm" style="padding:5px 10px;" aria-label="Display density settings">&#9881;</button>
+        </div>
+      </div>
+
+      <div class="chips" role="group" aria-label="Filter communications view">
+        <span class="chips-label">View:</span>
+        <button class="chip active" aria-pressed="true" onclick="filterComms('followup',this)">Needs follow-up <span style="opacity:0.7;font-family:var(--mono);">(89)</span></button>
+        <button class="chip" aria-pressed="false" onclick="filterComms('recent',this)">Recent activity <span style="opacity:0.7;font-family:var(--mono);">(47)</span></button>
+        <button class="chip" aria-pressed="false" onclick="filterComms('all',this)">All <span style="opacity:0.7;font-family:var(--mono);">(381)</span></button>
+      </div>
+
+      <div id="comms-followup">
+        <div class="section-divider">
+          <span class="div-urgent">&#9888; No response &#8212; sorted by days silent</span>
+          <span style="margin-left:auto;font-size:11px;font-weight:400;color:var(--text-3);">89 companies need follow-up</span>
+        </div>
+        <div class="comms-list">
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">NW</div>
+            <div class="comms-main">
+              <div class="comms-co">Newman Construction</div>
+              <div class="comms-ct">Cristian Beltran &middot; 08DIV &#8212; Openings &amp; 090000 &#8212; Finishes</div>
+              <div class="comms-alert">No reply in 31 days &middot; 2 messages sent</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="btn btn-outline btn-sm">Resend &rarr;</button>
+              <div class="comms-meta">
+                <div class="comms-count">31</div>
+                <div class="comms-count-lbl">days silent</div>
+                <div class="comms-last">Last: Apr 20</div>
+              </div>
+            </div>
+          </div>
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">KL</div>
+            <div class="comms-main">
+              <div class="comms-co">KL Countertops LLC</div>
+              <div class="comms-ct">Lorenzo Lopez &middot; 090000 &#8212; Finishes</div>
+              <div class="comms-alert">No reply in 22 days &middot; 2 messages sent</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="btn btn-outline btn-sm">Resend &rarr;</button>
+              <div class="comms-meta">
+                <div class="comms-count">22</div>
+                <div class="comms-count-lbl">days silent</div>
+                <div class="comms-last">Last: Apr 29</div>
+              </div>
+            </div>
+          </div>
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">NF</div>
+            <div class="comms-main">
+              <div class="comms-co">NetFiber Network Cabling Solutions</div>
+              <div class="comms-ct">Ramadan Abunajie &middot; 27DIV &#8212; Communications</div>
+              <div class="comms-alert">No reply in 14 days &middot; 2 messages sent</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="btn btn-outline btn-sm">Resend &rarr;</button>
+              <div class="comms-meta">
+                <div class="comms-count">14</div>
+                <div class="comms-count-lbl">days silent</div>
+                <div class="comms-last">Last: May 7</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="comms-recent" style="display:none;">
+        <div class="section-divider">Recent activity &#8212; last 30 days</div>
+        <div class="comms-list">
+          <div class="comms-row attn">
+            <div class="comms-avatar ca-green">DD</div>
+            <div class="comms-main">
+              <div class="comms-co">Dumont Does It</div>
+              <div class="comms-ct">Karen Dumont &middot; 061000 &#8212; Rough Carpentry</div>
+              <div class="comms-ok">Bid received &#10003;</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">2</div>
+              <div class="comms-count-lbl">messages</div>
+              <div class="comms-last">Last: May 11</div>
+            </div>
+          </div>
+          <div class="comms-row">
+            <div class="comms-avatar ca-gray">AC</div>
+            <div class="comms-main">
+              <div class="comms-co">Americomm Cabling Solutions</div>
+              <div class="comms-ct">Cesar Gonzalez &middot; 27DIV</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">1</div>
+              <div class="comms-count-lbl">message</div>
+              <div class="comms-last">Last: Apr 14</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="comms-all" style="display:none;">
+        <div class="section-divider">All communications &#8212; alphabetical</div>
+        <div class="comms-list">
+          <div class="comms-row">
+            <div class="comms-avatar ca-gray">AC</div>
+            <div class="comms-main">
+              <div class="comms-co">Americomm Cabling Solutions</div>
+              <div class="comms-ct">Cesar Gonzalez &middot; 27DIV</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">1</div>
+              <div class="comms-count-lbl">message</div>
+              <div class="comms-last">Last: Apr 14</div>
+            </div>
+          </div>
+          <div class="comms-row">
+            <div class="comms-avatar ca-green">DD</div>
+            <div class="comms-main">
+              <div class="comms-co">Dumont Does It</div>
+              <div class="comms-ct">Karen Dumont &middot; 061000</div>
+              <div class="comms-ok">Bid received &#10003;</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">2</div>
+              <div class="comms-count-lbl">messages</div>
+              <div class="comms-last">Last: May 11</div>
+            </div>
+          </div>
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">KL</div>
+            <div class="comms-main">
+              <div class="comms-co">KL Countertops LLC</div>
+              <div class="comms-ct">Lorenzo Lopez &middot; 090000</div>
+              <div class="comms-alert">No reply in 22 days</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">2</div>
+              <div class="comms-count-lbl">messages</div>
+              <div class="comms-last">Last: Apr 29</div>
+            </div>
+          </div>
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">NF</div>
+            <div class="comms-main">
+              <div class="comms-co">NetFiber Network Cabling Solutions</div>
+              <div class="comms-ct">Ramadan Abunajie &middot; 27DIV</div>
+              <div class="comms-alert">No reply in 14 days</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">2</div>
+              <div class="comms-count-lbl">messages</div>
+              <div class="comms-last">Last: May 7</div>
+            </div>
+          </div>
+          <div class="comms-row no-reply">
+            <div class="comms-avatar ca-red">NW</div>
+            <div class="comms-main">
+              <div class="comms-co">Newman Construction</div>
+              <div class="comms-ct">Cristian Beltran &middot; 08DIV</div>
+              <div class="comms-alert">No reply in 31 days</div>
+            </div>
+            <div class="comms-meta">
+              <div class="comms-count">2</div>
+              <div class="comms-count-lbl">messages</div>
+              <div class="comms-last">Last: Apr 20</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="design-note" style="margin-top:16px;">
+        <strong>Design note:</strong> Default view is "Needs follow-up" sorted by days silent &#8212; this view doesn't exist in the real app (real app is alphabetical only). Trade context and days-silent counter are visible without expanding any row. "Resend" in each row opens the real app's message preview modal. Real app accordion expand shows: Type / Subject / Delivery / Status / Sent Date / Resend. Filter groups in real app: Type (Addendum Notice / Custom Message / ITB / Reply) &times; Delivery (Email / Fax / Online Only) &times; Status (Failed / Sent) &#8212; no "days since last touch" signal exists today; this view closes that gap.
+      </div>
+    </div>
+
+  </div><!-- /.main -->
+</div><!-- /.layout -->
+
+<script>
+function selectAll(headerCb) {
+  const table = headerCb.closest('table');
+  const bodyCbs = table.querySelectorAll('tbody tr:not([style*="display: none"]) input[type="checkbox"]');
+  bodyCbs.forEach(cb => cb.checked = headerCb.checked);
+}
+
+function updateHeader(bodyCb) {
+  const table = bodyCb.closest('table');
+  const headerCb = table.querySelector('thead input[type="checkbox"]');
+  if (!headerCb) return;
+  const bodyCbs = Array.from(table.querySelectorAll('tbody tr:not([style*="display: none"]) input[type="checkbox"]'));
+  const checkedCount = bodyCbs.filter(cb => cb.checked).length;
+  headerCb.indeterminate = checkedCount > 0 && checkedCount < bodyCbs.length;
+  headerCb.checked = checkedCount === bodyCbs.length && bodyCbs.length > 0;
+}
+
+function switchTab(id, el) {
+  document.querySelectorAll('.tab-panel').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('[role="tablist"] .tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  document.getElementById('tab-' + id).classList.add('active');
+  if (el && el.classList) {
+    el.classList.add('active');
+    el.setAttribute('aria-selected', 'true');
+  }
+}
+
+function switchSubTab(el, panelId) {
+  el.closest('.sub-tabs').querySelectorAll('.sub-tab').forEach(t => {
+    t.classList.remove('active');
+    t.setAttribute('aria-selected', 'false');
+  });
+  el.classList.add('active');
+  el.setAttribute('aria-selected', 'true');
+  document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('rep-' + panelId).classList.add('active');
+}
+
+function filterBidders(status, el) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed', 'true');
+  document.querySelectorAll('#bidders-table tbody tr').forEach(row => {
+    if (status === 'all') row.style.display = row.dataset.status === 'removed' ? 'none' : '';
+    else if (status === 'removed') row.style.display = row.dataset.status === 'removed' ? '' : 'none';
+    else row.style.display = row.dataset.status === status ? '' : 'none';
+    row.querySelector('input[type="checkbox"]').checked = false;
+  });
+  const headerCb = document.querySelector('#bidders-table thead input[type="checkbox"]');
+  if (headerCb) { headerCb.checked = false; headerCb.indeterminate = false; }
+}
+
+function filterComms(view, el) {
+  el.closest('.chips').querySelectorAll('.chip').forEach(c => {
+    c.classList.remove('active');
+    c.setAttribute('aria-pressed', 'false');
+  });
+  el.classList.add('active');
+  el.setAttribute('aria-pressed', 'true');
+  document.getElementById('comms-followup').style.display = view === 'followup' ? 'block' : 'none';
+  document.getElementById('comms-recent').style.display = view === 'recent' ? 'block' : 'none';
+  document.getElementById('comms-all').style.display = view === 'all' ? 'block' : 'none';
+}
+
+// Arrow key navigation for tablists
+document.addEventListener('keydown', function(e) {
+  const tab = e.target.closest('[role="tab"]');
+  if (!tab) return;
+  const tablist = tab.closest('[role="tablist"]');
+  if (!tablist) return;
+  const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
+  const idx = tabs.indexOf(tab);
+  let next = -1;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = (idx + 1) % tabs.length;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = (idx - 1 + tabs.length) % tabs.length;
+  if (e.key === 'Home') next = 0;
+  if (e.key === 'End') next = tabs.length - 1;
+  if (next >= 0) {
+    e.preventDefault();
+    tabs[next].focus();
+    tabs[next].click();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Managed Projects — ConstructConnect</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+button { -webkit-appearance: none; appearance: none; cursor: pointer; }
+
+:root {
+  --bg: #f8fafc;
+  --surface: #FFFFFF;
+  --border: #dde3ec;
+  --border-strong: #b8c2d0;
+  --sidebar: #296e91;
+  --blue: #0c79a8;
+  --blue-hover: #0a6890;
+  --blue-tint: #e0f4fb;
+  --green: #1b7e45;
+  --green-tint: #e8f5ee;
+  --amber: #b45309;
+  --amber-tint: #fef9c3;
+  --red: #b91c1c;
+  --red-tint: #fee2e2;
+  --text: #1e293b;
+  --text-2: #475569;
+  --text-3: #94a3b8;
+  --font: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Cascadia Code', 'Consolas', 'Courier New', monospace;
+  --radius: 4px;
+}
+
+body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.5; }
+
+/* TOP NAV */
+.top-nav {
+  background: var(--sidebar); height: 50px; display: flex; align-items: center;
+  padding: 0 18px; gap: 10px; position: sticky; top: 0; z-index: 200;
+  border-bottom: 1px solid rgba(255,255,255,0.05);
+}
+.nav-logo { font-size: 15px; font-weight: 700; color: white; letter-spacing: -0.5px; }
+.nav-logo em { font-style: normal; font-weight: 300; opacity: 0.5; }
+.nav-sep { width: 1px; height: 20px; background: rgba(255,255,255,0.1); margin: 0 6px; }
+.nav-crumb { font-size: 13px; color: rgba(255,255,255,0.55); font-weight: 500; }
+.nav-spacer { flex: 1; }
+.nav-icon-btn {
+  width: 34px; height: 34px; border-radius: 6px; display: flex; align-items: center;
+  justify-content: center; color: rgba(255,255,255,0.5); transition: all 0.15s;
+  background: transparent; border: none; font-size: 16px;
+}
+.nav-icon-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+.nav-avatar {
+  width: 30px; height: 30px; border-radius: 8px; background: var(--blue);
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 4px;
+}
+
+/* LAYOUT */
+.layout { display: flex; min-height: calc(100vh - 50px); }
+.sidebar {
+  width: 54px; background: var(--sidebar); display: flex; flex-direction: column;
+  align-items: center; padding: 10px 0; gap: 2px; flex-shrink: 0;
+  border-right: 1px solid rgba(255,255,255,0.04);
+}
+.sb-item {
+  width: 42px; height: 42px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 3px; border-radius: 8px;
+  color: rgba(255,255,255,0.35); font-size: 9px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.15s;
+  background: transparent; border: none; font-family: var(--font);
+}
+.sb-item:hover { color: rgba(255,255,255,0.75); background: rgba(255,255,255,0.08); }
+.sb-item.active { color: white; background: rgba(0,0,0,0.2); }
+.sb-item svg { width: 18px; height: 18px; }
+.sb-divider { width: 28px; height: 1px; background: rgba(255,255,255,0.07); margin: 4px 0; }
+
+/* MAIN */
+.main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+/* PAGE HEADER */
+.page-header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 16px 24px 0; position: sticky; top: 50px; z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.ph-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.ph-title { font-size: 20px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.ph-count {
+  font-size: 12px; font-weight: 700; color: var(--text-3); background: var(--bg);
+  border: 1px solid var(--border); padding: 2px 10px; border-radius: 20px;
+  font-family: var(--mono);
+}
+.ph-spacer { flex: 1; }
+.ph-actions { display: flex; gap: 6px; }
+
+/* TOOLBAR */
+.toolbar {
+  padding: 10px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.toolbar-r { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+
+/* VIEW TOGGLE */
+.view-toggle { display: flex; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.view-btn {
+  padding: 5px 13px; font-size: 12px; font-weight: 600; color: var(--text-2);
+  background: var(--surface); border: none; font-family: var(--font);
+  display: flex; align-items: center; gap: 5px; transition: all 0.12s;
+}
+.view-btn + .view-btn { border-left: 1px solid var(--border); }
+.view-btn:hover { background: var(--bg); color: var(--text); }
+.view-btn.active { background: var(--blue); color: white; }
+
+/* SHARED */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+  border-radius: var(--radius); font-size: 13px; font-weight: 600;
+  transition: all 0.12s; font-family: var(--font); border: none; white-space: nowrap;
+  line-height: 1.4;
+}
+.btn-outline { background: var(--surface); border: 1px solid var(--border); color: var(--text-2); }
+.btn-outline:hover { border-color: var(--border-strong); color: var(--text); background: var(--bg); }
+.btn-primary { background: var(--blue); color: white; }
+.btn-primary:hover { background: var(--blue-hover); }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-xs { padding: 3px 9px; font-size: 11px; }
+
+.search {
+  display: flex; align-items: center; gap: 6px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); padding: 5px 10px;
+}
+.search:focus-within { border-color: var(--blue); }
+.search input {
+  border: none; outline: none; font-family: var(--font); font-size: 13px;
+  color: var(--text); width: 220px; background: transparent;
+}
+.search input::placeholder { color: var(--text-3); }
+
+/* CONTENT AREA */
+.content { padding: 20px 24px; flex: 1; }
+
+/* SUMMARY CARDS */
+.summary-cards { display: flex; gap: 10px; margin-bottom: 20px; }
+.sum-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 18px; flex: 1;
+}
+.sum-n { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; }
+.sum-lbl { font-size: 12px; color: var(--text-2); font-weight: 600; margin-top: 2px; }
+.sum-sub { font-size: 11px; color: var(--text-3); }
+
+/* STATUS PILLS */
+.pill {
+  display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+  padding: 2px 8px; border-radius: 20px; white-space: nowrap;
+}
+.pill-bidding { background: var(--blue-tint);  color: var(--blue); }
+.pill-prebid  { background: var(--amber-tint); color: var(--amber); }
+.pill-won     { background: var(--green-tint); color: var(--green); }
+.pill-lost    { background: var(--red-tint);   color: var(--red); }
+
+/* HEALTH INDICATORS */
+.hi { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hi-val { font-family: var(--mono); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.hi-lbl { font-size: 10px; color: var(--text-3); white-space: nowrap; }
+.hi-green { color: var(--green); }
+.hi-amber { color: var(--amber); }
+.hi-red   { color: var(--red); }
+.hi-dim   { color: var(--text-3); }
+
+.alert-badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700;
+  padding: 2px 7px; border-radius: 4px; white-space: nowrap;
+}
+.ab-red   { background: var(--red-tint);   color: var(--red); }
+.ab-amber { background: var(--amber-tint); color: var(--amber); }
+
+/* PROJECT TABLE */
+.tbl-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.tbl { width: 100%; border-collapse: collapse; }
+.tbl thead th {
+  text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  text-transform: uppercase; color: var(--text-3); padding: 9px 14px;
+  border-bottom: 1px solid var(--border); background: var(--bg); white-space: nowrap;
+}
+.tbl td { padding: 13px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tbody tr:last-child td { border-bottom: none; }
+
+.proj-row { cursor: pointer; transition: background 0.1s; }
+.proj-row:hover td { background: #f5fafd; }
+.proj-row:hover .proj-name { color: var(--blue-hover); text-decoration: underline; }
+.proj-row:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.proj-row.urgent td:first-child { border-left: 3px solid var(--red); }
+.proj-row.warn   td:first-child { border-left: 3px solid var(--amber); }
+
+.proj-name { font-size: 14px; font-weight: 700; color: var(--blue); transition: color 0.1s; }
+.proj-meta { font-size: 11px; color: var(--text-3); margin-top: 2px; }
+.attn-col { display: flex; flex-direction: column; gap: 4px; }
+
+.sort-btn {
+  background: none; border: none; font-family: var(--font); font-size: 11px;
+  font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  color: var(--text-3); cursor: pointer; display: flex; align-items: center; gap: 4px; padding: 0;
+}
+.sort-btn:hover { color: var(--blue); }
+.sort-btn.active { color: var(--blue); }
+
+.tbl-foot {
+  padding: 9px 14px; border-top: 1px solid var(--border); background: var(--bg);
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 12px; color: var(--text-2);
+}
+
+/* ── CALENDAR VIEW ─────────────────────────────────── */
+#view-calendar { display: none; }
+#view-calendar.active { display: flex; gap: 16px; align-items: flex-start; }
+
+/* Both mode: calendar stacks above list, sidebar hidden, cells shorter */
+#view-calendar.both-mode .cal-sidebar { display: none; }
+#view-calendar.both-mode .cal-cell { height: 76px; }
+#view-list.below-cal { margin-top: 16px; }
+
+/* Position toggle — only visible in Both mode */
+.cal-pos-btn {
+  display: none; margin-left: 8px; padding: 4px 10px; font-size: 11px; font-weight: 600;
+  border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface);
+  color: var(--text-2); font-family: var(--font); transition: all 0.12s; gap: 4px;
+  align-items: center;
+}
+.cal-pos-btn:hover { border-color: var(--border-strong); color: var(--blue); }
+#view-calendar.both-mode .cal-pos-btn { display: inline-flex; }
+
+/* Saved-default toast */
+.default-toast {
+  position: fixed; bottom: 22px; right: 22px; z-index: 999;
+  background: var(--text); color: white; font-size: 12px; font-weight: 600;
+  padding: 8px 16px; border-radius: 20px; opacity: 0;
+  transition: opacity 0.2s; pointer-events: none; font-family: var(--font);
+}
+.default-toast.show { opacity: 1; }
+
+/* Calendar main area */
+.cal-main { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+
+.cal-header {
+  display: flex; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border);
+  background: var(--bg); gap: 10px;
+}
+.cal-month-label {
+  font-size: 16px; font-weight: 700; color: var(--text); min-width: 140px; text-align: center;
+}
+.cal-nav-btn {
+  width: 30px; height: 30px; border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-2); display: flex; align-items: center;
+  justify-content: center; font-size: 15px; transition: all 0.12s;
+}
+.cal-nav-btn:hover { background: var(--bg); border-color: var(--border-strong); color: var(--text); }
+.cal-today-btn {
+  margin-left: auto; padding: 4px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); font-size: 12px;
+  font-weight: 600; color: var(--text-2); font-family: var(--font); transition: all 0.12s;
+}
+.cal-today-btn:hover { background: var(--bg); border-color: var(--border-strong); color: var(--blue); }
+
+/* Legend */
+.cal-legend {
+  display: flex; align-items: center; gap: 14px; padding: 7px 16px;
+  border-bottom: 1px solid var(--border); background: var(--surface);
+}
+.cal-legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text-2); }
+.leg-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+.leg-red   { background: var(--red); }
+.leg-amber { background: var(--amber); }
+.leg-blue  { background: var(--blue); }
+.leg-dim   { background: var(--text-3); }
+
+/* Day headers */
+.cal-grid { width: 100%; border-collapse: collapse; }
+.cal-grid th {
+  font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+  color: var(--text-3); padding: 8px 4px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.cal-grid th.weekend { color: var(--border-strong); }
+
+/* Day cells */
+.cal-cell {
+  border: 1px solid var(--border); border-collapse: collapse;
+  vertical-align: top; padding: 6px 7px; height: 95px; width: calc(100%/7);
+  background: var(--surface); position: relative;
+}
+.cal-cell.weekend { background: #fafbfd; }
+.cal-cell.other-month { background: #f8fafc; }
+.cal-cell.other-month .cal-day-num { color: var(--text-3); }
+.cal-cell.today { background: #f0f9ff; }
+
+.cal-day-num {
+  font-size: 12px; font-weight: 600; color: var(--text-2); margin-bottom: 5px;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cal-cell.today .cal-day-num {
+  background: var(--blue); color: white; width: 22px; height: 22px;
+  border-radius: 50%; font-size: 11px; margin-bottom: 5px;
+}
+
+/* Bid event chips in calendar cells */
+.cal-event {
+  display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700;
+  padding: 2px 6px; border-radius: 3px; margin-bottom: 3px; white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+  transition: opacity 0.12s; max-width: 100%;
+}
+.cal-event:hover { opacity: 0.8; text-decoration: underline; }
+.cal-event .ev-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.ev-red   { background: var(--red-tint);   color: var(--red);   }
+.ev-amber { background: var(--amber-tint); color: var(--amber); }
+.ev-blue  { background: var(--blue-tint);  color: var(--blue);  }
+.ev-dim   { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+/* ── UPCOMING SIDEBAR ─────────────────────────────── */
+.cal-sidebar {
+  width: 256px; flex-shrink: 0; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.cal-sidebar-head {
+  padding: 12px 14px; border-bottom: 1px solid var(--border); background: var(--bg);
+  font-size: 12px; font-weight: 700; color: var(--text); text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.upcoming-list { max-height: calc(100vh - 260px); overflow-y: auto; }
+.upcoming-item {
+  padding: 10px 14px; border-bottom: 1px solid var(--border);
+  cursor: pointer; transition: background 0.1s; display: flex; flex-direction: column; gap: 3px;
+}
+.upcoming-item:hover { background: #f5fafd; }
+.upcoming-item:last-child { border-bottom: none; }
+.up-date { font-size: 11px; font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
+.up-name { font-size: 13px; font-weight: 700; color: var(--blue); }
+.up-meta { font-size: 11px; color: var(--text-3); }
+.up-countdown {
+  display: inline-flex; align-items: center; font-size: 10px; font-weight: 700;
+  padding: 1px 7px; border-radius: 20px; margin-top: 2px; width: fit-content;
+}
+.up-red   { background: var(--red-tint);   color: var(--red); }
+.up-amber { background: var(--amber-tint); color: var(--amber); }
+.up-blue  { background: var(--blue-tint);  color: var(--blue); }
+.up-dim   { background: var(--bg); color: var(--text-3); border: 1px solid var(--border); }
+
+/* FOCUS */
+*:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 2px; }
+.top-nav *:focus-visible, .sidebar *:focus-visible { outline-color: white; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="top-nav">
+  <div class="nav-logo">construct<em>connect</em></div>
+  <div class="nav-sep"></div>
+  <div class="nav-crumb">Managed Projects</div>
+  <div class="nav-spacer"></div>
+  <button class="nav-icon-btn" aria-label="Notifications">&#128276;</button>
+  <button class="nav-icon-btn" aria-label="Help">?</button>
+  <div class="nav-avatar" aria-label="Christina Rodriguez">CR</div>
+</nav>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <nav class="sidebar" aria-label="Application navigation">
+    <button class="sb-item" aria-label="Bid Board">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Bid
+    </button>
+    <button class="sb-item" aria-label="Search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>Search
+    </button>
+    <div class="sb-divider" role="separator"></div>
+    <button class="sb-item active" aria-label="Managed Projects" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>Managed
+    </button>
+    <button class="sb-item" aria-label="Watch List">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26"/></svg>Watch
+    </button>
+    <div class="sb-divider" role="separator"></div>
+    <button class="sb-item" aria-label="Directory">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Dir
+    </button>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div class="ph-row">
+        <div class="ph-title">Managed Projects</div>
+        <div class="ph-count">24</div>
+        <div class="ph-spacer"></div>
+        <div class="ph-actions">
+          <button class="btn btn-outline btn-sm">&#8595; Export</button>
+          <button class="btn btn-primary btn-sm">+ New Project</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar">
+      <button class="btn btn-outline btn-sm">All Projects &#9662;</button>
+      <button class="btn btn-outline btn-sm">&#8855; Filters</button>
+      <div class="toolbar-r">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search projects, companies, locations...">
+        </div>
+        <!-- VIEW TOGGLE -->
+        <div class="view-toggle" role="group" aria-label="View mode">
+          <button class="view-btn active" id="btn-list" onclick="setView('list',true)" aria-pressed="true">
+            &#9776; List
+          </button>
+          <button class="view-btn" id="btn-calendar" onclick="setView('calendar',true)" aria-pressed="false">
+            &#128197; Calendar
+          </button>
+          <button class="view-btn" id="btn-both" onclick="setView('both',true)" aria-pressed="false">
+            &#10697; Both
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- SUMMARY CARDS (shown in both views) -->
+      <div class="summary-cards">
+        <div class="sum-card">
+          <span class="pill pill-bidding" style="margin-bottom:10px;display:inline-flex;">Bidding</span>
+          <div class="sum-n" style="color:var(--blue);">24</div>
+          <div class="sum-sub" style="margin-top:3px;">Active bid packages open</div>
+        </div>
+        <div class="sum-card">
+          <span class="pill pill-won" style="margin-bottom:10px;display:inline-flex;">Won</span>
+          <div class="sum-n" style="color:var(--green);">61</div>
+          <div class="sum-sub" style="margin-top:3px;">Closed with awarded bid</div>
+        </div>
+        <div class="sum-card">
+          <span class="pill pill-lost" style="margin-bottom:10px;display:inline-flex;">Lost</span>
+          <div class="sum-n" style="color:var(--red);">18</div>
+          <div class="sum-sub" style="margin-top:3px;">Bid closed, not awarded</div>
+        </div>
+        <div class="sum-card">
+          <span class="pill" style="background:var(--bg);color:var(--text-3);border:1px solid var(--border);margin-bottom:10px;display:inline-flex;">All</span>
+          <div class="sum-n" style="color:var(--text-3);">103</div>
+          <div class="sum-sub" style="margin-top:3px;">All time across your account</div>
+        </div>
+      </div>
+
+      <!-- ── LIST VIEW ───────────────────────────────── -->
+      <div id="view-list">
+        <div class="tbl-wrap">
+          <table class="tbl" aria-label="Managed projects">
+            <thead>
+              <tr>
+                <th><button class="sort-btn" onclick="sortTable(0)">Project <span class="sort-arrow"></span></button></th>
+                <th><button class="sort-btn" onclick="sortTable(1)">Status <span class="sort-arrow"></span></button></th>
+                <th><button class="sort-btn" onclick="sortTable(2)">Bid Date <span class="sort-arrow"></span></button></th>
+                <th><button class="sort-btn active" onclick="sortTable(3)">Coverage <span class="sort-arrow">&#9650;</span></button></th>
+                <th><button class="sort-btn" onclick="sortTable(4)">Response <span class="sort-arrow"></span></button></th>
+                <th><button class="sort-btn" onclick="sortTable(5)">Needs Action <span class="sort-arrow"></span></button></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="proj-row urgent" tabindex="0"
+                  onclick="window.location='project-page-redesign.html'"
+                  onkeydown="if(event.key==='Enter'||event.key===' '){window.location='project-page-redesign.html'}"
+                  aria-label="Open Mod Pizza — BA project page">
+                <td>
+                  <div class="proj-name">Mod Pizza &#8212; BA</div>
+                  <div class="proj-meta">Remodeling &middot; Houston, TX &middot; #6235224</div>
+                </td>
+                <td><span class="pill pill-bidding">Bidding</span></td>
+                <td data-sort="699"><div class="hi"><div class="hi-val hi-dim">Apr 20, 2028</div><div class="hi-lbl">699 days out</div></div></td>
+                <td data-sort="22"><div class="hi"><div class="hi-val hi-red">4 / 18 at goal</div><div class="hi-lbl">12 trades need attention</div></div></td>
+                <td data-sort="32"><div class="hi"><div class="hi-val hi-amber">32%</div><div class="hi-lbl">98 of 317 replied</div></div></td>
+                <td><div class="attn-col"><span class="alert-badge ab-red">&#9888; 14 unsent addenda</span><span class="alert-badge ab-amber">14 failed invites</span></div></td>
+              </tr>
+              <tr class="proj-row warn" tabindex="0">
+                <td><div class="proj-name">Northgate Plaza &#8212; Retail TI</div><div class="proj-meta">Tenant Improvement &middot; Dallas, TX &middot; #6198441</div></td>
+                <td><span class="pill pill-bidding">Bidding</span></td>
+                <td data-sort="13"><div class="hi"><div class="hi-val hi-amber">Jun 3, 2026</div><div class="hi-lbl">13 days out</div></div></td>
+                <td data-sort="64"><div class="hi"><div class="hi-val hi-amber">9 / 14 at goal</div><div class="hi-lbl">5 trades need subs</div></div></td>
+                <td data-sort="48"><div class="hi"><div class="hi-val hi-amber">48%</div><div class="hi-lbl">62 of 128 replied</div></div></td>
+                <td><div class="attn-col"><span class="alert-badge ab-amber">2 unsent addenda</span></div></td>
+              </tr>
+              <tr class="proj-row warn" tabindex="0">
+                <td><div class="proj-name">University Hospital &#8212; Wing C</div><div class="proj-meta">New Construction &middot; Austin, TX &middot; #6201887</div></td>
+                <td><span class="pill pill-bidding">Bidding</span></td>
+                <td data-sort="85"><div class="hi"><div class="hi-val hi-dim">Aug 14, 2026</div><div class="hi-lbl">85 days out</div></div></td>
+                <td data-sort="69"><div class="hi"><div class="hi-val hi-amber">18 / 26 at goal</div><div class="hi-lbl">8 trades need subs</div></div></td>
+                <td data-sort="71"><div class="hi"><div class="hi-val hi-green">71%</div><div class="hi-lbl">183 of 258 replied</div></div></td>
+                <td><div class="attn-col"><span class="alert-badge ab-amber">5 unsent addenda</span></div></td>
+              </tr>
+              <tr class="proj-row" tabindex="0">
+                <td><div class="proj-name">Metro Transit Center &#8212; Ph. 2</div><div class="proj-meta">Civil &middot; San Antonio, TX &middot; #6187320</div></td>
+                <td><span class="pill pill-prebid">Pre-Bid</span></td>
+                <td data-sort="162"><div class="hi"><div class="hi-val hi-dim">Oct 30, 2026</div><div class="hi-lbl">162 days out</div></div></td>
+                <td data-sort="100"><div class="hi"><div class="hi-val hi-green">11 / 11 at goal</div><div class="hi-lbl">All trades covered</div></div></td>
+                <td data-sort="84"><div class="hi"><div class="hi-val hi-green">84%</div><div class="hi-lbl">97 of 116 replied</div></div></td>
+                <td><span style="font-size:12px;color:var(--green);">&#10003; On track</span></td>
+              </tr>
+              <tr class="proj-row" tabindex="0">
+                <td><div class="proj-name">Starbucks &#8212; Lakewood Remodel</div><div class="proj-meta">Remodeling &middot; Denver, CO &middot; #6214009</div></td>
+                <td><span class="pill pill-bidding">Bidding</span></td>
+                <td data-sort="48"><div class="hi"><div class="hi-val hi-dim">Jul 8, 2026</div><div class="hi-lbl">48 days out</div></div></td>
+                <td data-sort="100"><div class="hi"><div class="hi-val hi-green">8 / 8 at goal</div><div class="hi-lbl">All trades covered</div></div></td>
+                <td data-sort="79"><div class="hi"><div class="hi-val hi-green">79%</div><div class="hi-lbl">74 of 94 replied</div></div></td>
+                <td><span style="font-size:12px;color:var(--green);">&#10003; On track</span></td>
+              </tr>
+              <tr class="proj-row urgent" tabindex="0">
+                <td><div class="proj-name">Cedar Ridge Office &#8212; Shell</div><div class="proj-meta">New Construction &middot; Phoenix, AZ &middot; #6209771</div></td>
+                <td><span class="pill pill-bidding">Bidding</span></td>
+                <td data-sort="7"><div class="hi"><div class="hi-val hi-red">May 28, 2026</div><div class="hi-lbl">7 days out</div></div></td>
+                <td data-sort="12"><div class="hi"><div class="hi-val hi-red">2 / 16 at goal</div><div class="hi-lbl">14 trades unresolved</div></div></td>
+                <td data-sort="21"><div class="hi"><div class="hi-val hi-red">21%</div><div class="hi-lbl">44 of 211 replied</div></div></td>
+                <td><div class="attn-col"><span class="alert-badge ab-red">Bid closes in 7 days</span><span class="alert-badge ab-red">&#9888; 9 unsent addenda</span></div></td>
+              </tr>
+              <tr class="proj-row" tabindex="0">
+                <td><div class="proj-name">Harbor View Apartments &#8212; A</div><div class="proj-meta">Multi-Family &middot; Seattle, WA &middot; #6188934</div></td>
+                <td><span class="pill pill-prebid">Pre-Bid</span></td>
+                <td data-sort="9999"><div class="hi"><div class="hi-val hi-dim">TBD</div><div class="hi-lbl">Not yet set</div></div></td>
+                <td data-sort="-1"><div class="hi"><div class="hi-val hi-dim">&#8212;</div><div class="hi-lbl">Bidding not open</div></div></td>
+                <td data-sort="-1"><div class="hi"><div class="hi-val hi-dim">&#8212;</div><div class="hi-lbl">No invites sent</div></div></td>
+                <td><span style="font-size:12px;color:var(--text-3);">Docs phase</span></td>
+              </tr>
+              <tr class="proj-row" tabindex="0" style="opacity:0.75;">
+                <td><div class="proj-name">Riverside Commons &#8212; Phase 1</div><div class="proj-meta">Mixed Use &middot; Portland, OR &middot; #6174210</div></td>
+                <td><span class="pill pill-won">Won</span></td>
+                <td data-sort="-68"><div class="hi"><div class="hi-val hi-dim">Mar 14, 2026</div><div class="hi-lbl">Closed 68 days ago</div></div></td>
+                <td data-sort="100"><div class="hi"><div class="hi-val hi-green">14 / 14 at goal</div><div class="hi-lbl">Full coverage at close</div></div></td>
+                <td data-sort="88"><div class="hi"><div class="hi-val hi-green">88%</div><div class="hi-lbl">195 of 221 replied</div></div></td>
+                <td><span style="font-size:12px;color:var(--green);">&#10003; Awarded</span></td>
+              </tr>
+              <tr class="proj-row" tabindex="0" style="opacity:0.75;">
+                <td><div class="proj-name">Lakefront Hotel &#8212; Renovation</div><div class="proj-meta">Hospitality &middot; Chicago, IL &middot; #6162088</div></td>
+                <td><span class="pill pill-lost">Lost</span></td>
+                <td data-sort="-82"><div class="hi"><div class="hi-val hi-dim">Feb 28, 2026</div><div class="hi-lbl">Closed 82 days ago</div></div></td>
+                <td data-sort="50"><div class="hi"><div class="hi-val hi-amber">6 / 12 at goal</div><div class="hi-lbl">Coverage incomplete at close</div></div></td>
+                <td data-sort="41"><div class="hi"><div class="hi-val hi-amber">41%</div><div class="hi-lbl">88 of 214 replied</div></div></td>
+                <td><span style="font-size:12px;color:var(--red);">Not awarded</span></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="tbl-foot">
+            <span>Showing 7 of 24 projects &middot; sorted by coverage urgency</span>
+            <a href="#" style="color:var(--blue);font-weight:600;">View all 24 &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── CALENDAR VIEW ─────────────────────────── -->
+      <div id="view-calendar">
+        <!-- Calendar grid -->
+        <div class="cal-main">
+          <div class="cal-header">
+            <button class="cal-nav-btn" id="cal-prev" aria-label="Previous month">&#8249;</button>
+            <div class="cal-month-label" id="cal-month-label"></div>
+            <button class="cal-nav-btn" id="cal-next" aria-label="Next month">&#8250;</button>
+            <button class="cal-today-btn" id="cal-today-btn">Today</button>
+            <button class="cal-pos-btn" id="cal-pos-btn" onclick="toggleCalPosition()" aria-label="Move calendar position">&#8595; Move below list</button>
+          </div>
+          <div class="cal-legend">
+            <span style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.4px;">Bid Date:</span>
+            <span class="cal-legend-item"><span class="leg-dot leg-red"></span> Closing ≤ 14 days</span>
+            <span class="cal-legend-item"><span class="leg-dot leg-amber"></span> 15–45 days out</span>
+            <span class="cal-legend-item"><span class="leg-dot leg-blue"></span> 45+ days out</span>
+            <span class="cal-legend-item"><span class="leg-dot leg-dim"></span> Far future / TBD</span>
+          </div>
+          <table class="cal-grid" id="cal-grid">
+            <thead>
+              <tr>
+                <th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th>
+                <th class="weekend">Fri</th><th class="weekend">Sat</th>
+              </tr>
+            </thead>
+            <tbody id="cal-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Upcoming bids sidebar -->
+        <div class="cal-sidebar">
+          <div class="cal-sidebar-head">Upcoming Bid Dates</div>
+          <div class="upcoming-list" id="upcoming-list"></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /layout -->
+
+<div class="default-toast" id="default-toast"></div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────
+const TODAY = new Date(2026, 4, 21); // May 21 2026
+
+const PROJECTS = [
+  { name:'Cedar Ridge Office — Shell',    short:'Cedar Ridge',       date:new Date(2026,4,28),  url:null },
+  { name:'Interior Reno — West Tower',    short:'West Tower Reno',   date:new Date(2026,5,11),  url:null },
+  { name:'Northgate Plaza — Retail TI',   short:'Northgate Plaza',   date:new Date(2026,5,3),   url:null },
+  { name:'Sunridge Apts — Phase 1',       short:'Sunridge Apts',     date:new Date(2026,5,18),  url:null },
+  { name:'Phoenix Data Center — Bldg A',  short:'Phoenix Data Ctr',  date:new Date(2026,5,30),  url:null },
+  { name:'Starbucks — Lakewood Remodel',  short:'Starbucks',         date:new Date(2026,6,8),   url:null },
+  { name:'Clearwater Commons — Retail',   short:'Clearwater Commons',date:new Date(2026,6,22),  url:null },
+  { name:'University Hospital — Wing C',  short:'Univ. Hospital C',  date:new Date(2026,7,14),  url:null },
+  { name:'Ridgemont Civic Center',        short:'Ridgemont Civic',   date:new Date(2026,8,9),   url:null },
+  { name:'Metro Transit Center — Ph. 2',  short:'Metro Transit',     date:new Date(2026,9,30),  url:null },
+  { name:'Mod Pizza — BA',               short:'Mod Pizza — BA',    date:new Date(2028,3,20),  url:'project-page-redesign.html' },
+];
+
+function daysFromToday(date) {
+  const diff = date - TODAY;
+  return Math.round(diff / (1000 * 60 * 60 * 24));
+}
+
+function urgencyClass(date, prefix) {
+  const d = daysFromToday(date);
+  if (d < 0)  return prefix + 'dim';
+  if (d <= 14) return prefix + 'red';
+  if (d <= 45) return prefix + 'amber';
+  if (d <= 400) return prefix + 'blue';
+  return prefix + 'dim';
+}
+
+function dotClass(date) {
+  const d = daysFromToday(date);
+  if (d < 0)   return 'leg-dim';
+  if (d <= 14) return 'leg-red';
+  if (d <= 45) return 'leg-amber';
+  if (d <= 400) return 'leg-blue';
+  return 'leg-dim';
+}
+
+// ── CALENDAR STATE ─────────────────────────────────────────────
+let viewYear  = TODAY.getFullYear();
+let viewMonth = TODAY.getMonth();
+
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function sameDay(a, b) {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+}
+
+function renderCalendar() {
+  document.getElementById('cal-month-label').textContent = MONTHS[viewMonth] + ' ' + viewYear;
+
+  const firstDay = new Date(viewYear, viewMonth, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const daysInPrev  = new Date(viewYear, viewMonth, 0).getDate();
+
+  // Build projects lookup by date string
+  const byDate = {};
+  PROJECTS.forEach(p => {
+    const key = p.date.getFullYear() + '-' + p.date.getMonth() + '-' + p.date.getDate();
+    if (!byDate[key]) byDate[key] = [];
+    byDate[key].push(p);
+  });
+
+  let html = '';
+  let dayCount = 1;
+  let nextCount = 1;
+  let cellN = 0;
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    if (i % 7 === 0) html += '<tr>';
+
+    const col = i % 7;
+    const isWeekend = col === 5 || col === 6;
+    let cellDate, isOther = false;
+
+    if (i < firstDay) {
+      cellDate = new Date(viewYear, viewMonth - 1, daysInPrev - firstDay + i + 1);
+      isOther = true;
+    } else if (dayCount > daysInMonth) {
+      cellDate = new Date(viewYear, viewMonth + 1, nextCount++);
+      isOther = true;
+    } else {
+      cellDate = new Date(viewYear, viewMonth, dayCount++);
+    }
+
+    const isToday = sameDay(cellDate, TODAY);
+    const key = cellDate.getFullYear() + '-' + cellDate.getMonth() + '-' + cellDate.getDate();
+    const events = byDate[key] || [];
+
+    let cls = 'cal-cell';
+    if (isWeekend) cls += ' weekend';
+    if (isOther)   cls += ' other-month';
+    if (isToday)   cls += ' today';
+
+    html += '<td class="' + cls + '">';
+    html += '<div class="cal-day-num">' + cellDate.getDate() + '</div>';
+
+    events.forEach(p => {
+      const evCls = urgencyClass(p.date, 'ev-');
+      const dotCls = dotClass(p.date);
+      const onclick = p.url ? ' onclick="window.location=\'' + p.url + '\'"' : '';
+      const title = 'title="' + p.name + ' — Bid date"';
+      html += '<div class="cal-event ' + evCls + '"' + onclick + ' ' + title + '>';
+      html += '<span class="ev-dot ' + dotCls + '"></span>';
+      html += p.short;
+      html += '</div>';
+    });
+
+    html += '</td>';
+    if (i % 7 === 6) html += '</tr>';
+  }
+
+  document.getElementById('cal-body').innerHTML = html;
+  renderUpcoming();
+}
+
+function renderUpcoming() {
+  const future = PROJECTS
+    .filter(p => daysFromToday(p.date) >= -1)
+    .sort((a, b) => a.date - b.date);
+
+  let html = '';
+  future.forEach(p => {
+    const d = daysFromToday(p.date);
+    const upCls = urgencyClass(p.date, 'up-');
+    const onclick = p.url ? ' onclick="window.location=\'' + p.url + '\'"' : '';
+    const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    const dateStr = months[p.date.getMonth()] + ' ' + p.date.getDate() + ', ' + p.date.getFullYear();
+    const countdownLabel = d === 0 ? 'Today' : d === 1 ? '1 day' : d + ' days out';
+
+    html += '<div class="upcoming-item"' + onclick + '>';
+    html += '<div class="up-date">' + dateStr + '</div>';
+    html += '<div class="up-name">' + p.name + '</div>';
+    html += '<span class="up-countdown ' + upCls + '">' + countdownLabel + '</span>';
+    html += '</div>';
+  });
+
+  if (!html) html = '<div style="padding:20px 14px;font-size:12px;color:var(--text-3);">No upcoming bids in the system.</div>';
+  document.getElementById('upcoming-list').innerHTML = html;
+}
+
+// ── CONTROLS ──────────────────────────────────────────────────
+document.getElementById('cal-prev').addEventListener('click', () => {
+  if (viewMonth === 0) { viewMonth = 11; viewYear--; }
+  else viewMonth--;
+  renderCalendar();
+});
+document.getElementById('cal-next').addEventListener('click', () => {
+  if (viewMonth === 11) { viewMonth = 0; viewYear++; }
+  else viewMonth++;
+  renderCalendar();
+});
+document.getElementById('cal-today-btn').addEventListener('click', () => {
+  viewYear = TODAY.getFullYear();
+  viewMonth = TODAY.getMonth();
+  renderCalendar();
+});
+
+// ── VIEW TOGGLE ───────────────────────────────────────────────
+const STORAGE_KEY     = 'ccpi-managed-view';
+const POS_STORAGE_KEY = 'ccpi-cal-position';
+let toastTimer;
+let calPos = localStorage.getItem(POS_STORAGE_KEY) || 'top';
+
+function showToast(msg) {
+  const t = document.getElementById('default-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function applyCalPosition(isBoth) {
+  const content = document.querySelector('.content');
+  const calEl   = document.getElementById('view-calendar');
+  const listEl  = document.getElementById('view-list');
+  const posBtn  = document.getElementById('cal-pos-btn');
+
+  if (isBoth) {
+    if (calPos === 'top') {
+      content.insertBefore(calEl, listEl);   // calendar before list
+      listEl.classList.add('below-cal');
+      calEl.classList.remove('below-cal');
+      if (posBtn) { posBtn.innerHTML = '&#8595; Move below list'; }
+    } else {
+      content.insertBefore(listEl, calEl);   // list before calendar
+      listEl.classList.remove('below-cal');
+      calEl.classList.add('below-cal');
+      if (posBtn) { posBtn.innerHTML = '&#8593; Move above list'; }
+    }
+  }
+}
+
+function toggleCalPosition() {
+  calPos = calPos === 'top' ? 'bottom' : 'top';
+  localStorage.setItem(POS_STORAGE_KEY, calPos);
+  applyCalPosition(true);
+  showToast(calPos === 'top' ? 'Calendar moved to top' : 'Calendar moved to bottom');
+}
+
+function setView(v, fromUser) {
+  const isCal  = v === 'calendar';
+  const isBoth = v === 'both';
+
+  // list panel
+  const listEl = document.getElementById('view-list');
+  listEl.style.display = isCal ? 'none' : 'block';
+
+  // calendar panel
+  const calEl = document.getElementById('view-calendar');
+  calEl.classList.toggle('active', isCal || isBoth);
+  calEl.classList.toggle('both-mode', isBoth);
+  calEl.classList.remove('below-cal');
+
+  if (isBoth) {
+    applyCalPosition(true);
+  } else {
+    listEl.classList.remove('below-cal');
+    // restore natural DOM order (list before calendar) for non-both modes
+    const content = document.querySelector('.content');
+    content.insertBefore(listEl, calEl);
+  }
+
+  // toggle buttons
+  ['list','calendar','both'].forEach(mode => {
+    const btn = document.getElementById('btn-' + mode);
+    if (!btn) return;
+    btn.classList.toggle('active', v === mode);
+    btn.setAttribute('aria-pressed', String(v === mode));
+  });
+
+  if (isCal || isBoth) renderCalendar();
+
+  if (fromUser) {
+    localStorage.setItem(STORAGE_KEY, v);
+    showToast('View saved as your default');
+  }
+}
+
+// ── TABLE SORT ────────────────────────────────────────────────
+const STATUS_ORDER = { 'Pre-Bid': 1, 'Bidding': 2, 'Won': 3, 'Lost': 4 };
+let sortState = { col: 3, dir: 'asc' };
+
+function sortTable(col) {
+  sortState.dir = sortState.col === col && sortState.dir === 'asc' ? 'desc' : 'asc';
+  sortState.col = col;
+
+  const tbody = document.querySelector('.tbl tbody');
+  const rows = Array.from(tbody.querySelectorAll('tr'));
+
+  rows.sort((a, b) => {
+    const ac = a.querySelectorAll('td');
+    const bc = b.querySelectorAll('td');
+    let av, bv;
+    switch (col) {
+      case 0:
+        av = (ac[0].querySelector('.proj-name')?.textContent || '').trim().toLowerCase();
+        bv = (bc[0].querySelector('.proj-name')?.textContent || '').trim().toLowerCase();
+        return sortState.dir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+      case 1:
+        av = STATUS_ORDER[ac[1].querySelector('.pill')?.textContent.trim()] ?? 99;
+        bv = STATUS_ORDER[bc[1].querySelector('.pill')?.textContent.trim()] ?? 99;
+        break;
+      case 2: case 3: case 4:
+        av = parseFloat(ac[col].dataset.sort ?? '0');
+        bv = parseFloat(bc[col].dataset.sort ?? '0');
+        break;
+      case 5:
+        av = ac[5].querySelectorAll('.alert-badge').length;
+        bv = bc[5].querySelectorAll('.alert-badge').length;
+        break;
+      default: return 0;
+    }
+    return sortState.dir === 'asc' ? av - bv : bv - av;
+  });
+
+  rows.forEach(r => tbody.appendChild(r));
+
+  document.querySelectorAll('.sort-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === col);
+    const arrow = btn.querySelector('.sort-arrow');
+    if (arrow) arrow.textContent = i === col ? (sortState.dir === 'asc' ? ' ▲' : ' ▼') : '';
+  });
+}
+
+// ── INIT ─────────────────────────────────────────────────────
+renderUpcoming();
+const savedView = localStorage.getItem(STORAGE_KEY) || 'list';
+setView(savedView, false);
+</script>
+</body>
+</html>
